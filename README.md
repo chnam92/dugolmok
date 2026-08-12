@@ -2,6 +2,8 @@
 
 두 골목만 더 들어가면 진짜배기 — 팀이 만드는 점심 지도.
 
+![두골목 메인 화면](index.jpeg)
+
 ## 스택
 
 - **Vite 8**(Rolldown) + **React 19** + **TypeScript 7** (`@vitejs/plugin-react` · `tsc --noEmit` 타입체크) · 패키지 매니저 **pnpm**
