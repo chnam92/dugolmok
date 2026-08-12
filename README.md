@@ -70,8 +70,6 @@ src/
   styles.css          앱 스타일
 ```
 
-이전 바닐라 단일 파일 버전은 `.hallmark/vanilla-2026-08-10/`에 보관되어 있습니다.
-
 ## 메모
 
 - Map ID는 `VITE_GOOGLE_MAPS_MAP_ID` 하나만 지정합니다(비우면 개발용
