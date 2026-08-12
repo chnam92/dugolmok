@@ -1,0 +1,12 @@
+{
+  "date": "2026-08-10",
+  "framework": "vanilla HTML (single file, Leaflet 1.9.4 via CDN)",
+  "fonts": {
+    "preserved": ["Pretendard Variable (CDN, body)"],
+    "replaced": { "Black Han Sans": "Do Hyeon (display, Google Fonts)" }
+  },
+  "palette": "hex custom properties in :root → replaced by OKLCH tokens.css (warm-dark, anchor hue 50)",
+  "motion": "CSS transitions only; prefers-reduced-motion already supported",
+  "spacing": "raw px → 4pt token scale",
+  "notes": "localStorage persistence (dugolmok-custom-v1); ko locale; all app logic and element IDs preserved through the redesign"
+}

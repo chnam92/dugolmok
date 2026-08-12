@@ -1,0 +1,109 @@
+/* Hallmark · genre: atmospheric · macrostructure: Map/Diagram · theme: Midnight (Korean-adapted: Do Hyeon + Pretendard) · tone: 밤골목 · anchor hue: 50 (warm) · enrichment: none · nav: app-toolbar · footer: none */
+:root {
+  color-scheme: dark;
+
+  /* 색 — 웜 앵커(hue 50) 다크 */
+  --color-paper:      oklch(16% 0.012 50);
+  --color-paper-2:    oklch(20% 0.014 50);
+  --color-paper-3:    oklch(24% 0.016 50);
+  --color-paper-4:    oklch(28% 0.016 50);
+  --color-rule:       oklch(33% 0.014 50);
+  --color-muted:      oklch(72% 0.02 65);
+  --color-ink:        oklch(94% 0.01 80);
+  --color-accent:     oklch(78% 0.14 70);
+  --color-accent-2:   oklch(83% 0.13 75);
+  --color-accent-ink: oklch(21% 0.04 60);
+  --color-accent-deep: oklch(42% 0.14 55);
+  --color-focus:      oklch(78% 0.14 70);
+  --color-seal:       oklch(73% 0.155 32);
+  --color-seal-soft:  oklch(26% 0.045 32);
+  --color-scrim:      oklch(10% 0.01 50 / 0.55);
+  --color-bloom:      oklch(30% 0.05 60 / 0.5);
+  --shadow-tint:      oklch(7% 0.01 50 / 0.5);
+
+  /* 카테고리 — 데이터 색상, 밝은 면 + 어두운 글리프 (두 테마 공통) */
+  --c-korean:    oklch(66% 0.19 30);
+  --c-chinese:   oklch(76% 0.14 80);
+  --c-japanese:  oklch(72% 0.10 250);
+  --c-western:   oklch(72% 0.13 130);
+  --c-snack:     oklch(71% 0.17 50);
+  --c-cafe:      oklch(68% 0.06 70);
+  --c-indian:    oklch(63% 0.13 90);
+  --c-thai:      oklch(66% 0.12 175);
+  --c-viet:      oklch(75% 0.11 110);
+  --c-singapore: oklch(70% 0.12 350);
+  --c-greek:     oklch(64% 0.11 275);
+  --c-mexican:   oklch(58% 0.15 5);
+  --c-etc:       oklch(62% 0.02 60);
+  /* 핀 글리프·카테고리 태그 글자 — 밝은 카테고리 면 위에 놓이므로 테마와 무관하게 어둡다 */
+  --color-pin-ink: oklch(16% 0.012 50);
+  /* 현위치 점 — 관례적 파란 점 + 밝은 링 (두 테마 공통) */
+  --color-me:      oklch(60% 0.17 250);
+  --color-me-ring: oklch(98% 0.005 250);
+
+  /* 타입 */
+  --font-display: "Do Hyeon", "Pretendard Variable", Pretendard, sans-serif;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --text-2xs: 0.6875rem;
+  --text-xs:  0.75rem;
+  --text-sm:  0.875rem;
+  --text-md:  1.125rem;
+  --text-lg:  1.375rem;
+
+  /* 간격 — 4pt */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+
+  /* 라운드 */
+  --radius-panel: 16px;
+  --radius-card:  10px;
+  --radius-input: 8px;
+  --radius-seal:  4px;
+  --radius-pill:  999px;
+
+  /* 크기 */
+  --size-control: 2.75rem;  /* 검색·입력·버튼 공통 높이 (44px 터치 타깃) */
+  --sheet-h: 46dvh;         /* 모바일 하단 시트 높이 */
+
+  /* 모션 — Midnight 0.9× */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 110ms;
+  --dur-short: 200ms;
+  --dur-long:  380ms;
+
+  /* z — 이름 있는 단계 (구글 지도 UI 위에 앱 오버레이가 오도록) */
+  --z-map-ui: 1100;
+  --z-hint:   1150;
+  --z-toast:  1300;
+}
+
+/* ── 라이트(주광) 테마 — 밤은 텅스텐, 낮은 맑은 주광.
+ * 중성색은 거의 무채색(세피아 금지), 웜함은 앰버 액센트가 담당한다. */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-paper:      oklch(97% 0.003 120);
+  --color-paper-2:    oklch(94.5% 0.004 140);
+  --color-paper-3:    oklch(91.5% 0.005 150);
+  --color-paper-4:    oklch(88.5% 0.006 160);
+  --color-rule:       oklch(84% 0.008 200);
+  --color-muted:      oklch(48% 0.015 240);
+  --color-ink:        oklch(27% 0.02 250);
+  --color-accent:     oklch(54% 0.13 55);
+  --color-accent-2:   oklch(49% 0.13 55);
+  --color-accent-ink: oklch(97% 0.008 85);
+  --color-accent-deep: oklch(78% 0.14 70);
+  --color-focus:      oklch(54% 0.13 55);
+  --color-seal:       oklch(48% 0.165 30);
+  --color-seal-soft:  oklch(93% 0.03 30);
+  --color-scrim:      oklch(35% 0.02 240 / 0.4);
+  --color-bloom:      oklch(88% 0.03 230 / 0.6);
+  --shadow-tint:      oklch(35% 0.02 240 / 0.18);
+}

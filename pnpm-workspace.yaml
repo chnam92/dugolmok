@@ -1,0 +1,4 @@
+allowBuilds:
+  # 아래 둘의 postinstall은 브라우저 번들에 불필요 (CLI/텔레메트리용) — 실행하지 않는다
+  '@firebase/util': false
+  protobufjs: false

@@ -1,0 +1,14 @@
+[
+  {
+    "date": "2026-08-10",
+    "verb": "redesign",
+    "macrostructure": "Map/Diagram",
+    "genre": "atmospheric",
+    "theme": "Midnight (Korean-adapted: Do Hyeon + Pretendard)",
+    "theme_axes": "dark / display-heavy-signage / warm (accent amber 70, seal red 32)",
+    "enrichment": "none",
+    "nav": "app-toolbar (panel masthead)",
+    "footer": "none (full-viewport app)",
+    "brief": "두골목 · 팀 점심 지도 앱 — 밤골목 재설계 (full-bleed dark map + floating panel)"
+  }
+]

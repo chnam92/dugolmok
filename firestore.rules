@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 팀 토이 프로젝트 기준: 구성값을 아는 사람 = 팀원.
+    // 규칙은 데이터 형태만 강제한다. 공개 서비스로 키울 땐 Firebase Auth를 붙일 것.
+    match /places/{id} {
+      allow read, delete: if true;
+      allow create, update: if
+        request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.category in ['한식', '중식', '일식', '양식', '분식', '카페', '인도', '태국', '베트남', '싱가포르', '그리스', '멕시코', '기타']
+        && (!('categoryLabel' in request.resource.data)
+            || (request.resource.data.categoryLabel is string
+                && request.resource.data.categoryLabel.size() > 0
+                && request.resource.data.categoryLabel.size() <= 20))
+        && request.resource.data.recommender is string
+        && request.resource.data.recommender.size() > 0
+        && request.resource.data.recommender.size() <= 10
+        && request.resource.data.lat is number
+        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number
+        && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && (!('likedBy' in request.resource.data) || request.resource.data.likedBy is list)
+        && (!('createdBy' in request.resource.data) || request.resource.data.createdBy is string);
+    }
+  }
+}

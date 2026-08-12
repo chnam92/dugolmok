@@ -1,0 +1,644 @@
+/* Hallmark · genre: atmospheric · macrostructure: Map/Diagram · theme: Midnight (Korean-adapted: Do Hyeon + Pretendard) · tone: 밤골목 · anchor hue: 50 (warm) · enrichment: none · nav: app-toolbar (panel masthead) · footer: none (full-viewport app)
+ * pre-emit critique: P5 H4 E5 S5 R4 V5 · contrast: pass (40–41) · slop: pass (42–45) · honest: pass (46) · chrome: pass (47) · tokens: pass (48) · responsive: pass (49) · mobile: pass (34, 49, 50–57)
+ * stack: Vite + React + TS + SWC · map: Google Maps (@vis.gl/react-google-maps, colorScheme DARK) · reviewed: 2026-08-10 (20 findings fixed) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow-x: clip; }
+body {
+  font-family: var(--font-body);
+  font-weight: 380;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  overscroll-behavior: none;
+  --sheet-offset: var(--sheet-h);
+  /* CTA 아래 도킹되는 요소들(줌 독·픽 힌트)의 공통 상단 오프셋 */
+  --dock-top: calc(max(var(--space-sm), env(safe-area-inset-top)) + var(--size-control) + var(--space-sm));
+}
+body.panel-closed { --sheet-offset: var(--space-xl); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+input:disabled, select:disabled, textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* 작은 텍스트 버튼들의 터치 타깃 확장 — 한 곳에서만 정의한다 */
+.panel-toggle::before,
+.theme-toggle::before,
+.toast-action::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+/* ── 지도 = 페이지 ─────────────────────── */
+.map-shell {
+  position: fixed;
+  inset: 0;
+  bottom: var(--sheet-offset); /* 모바일: 시트 위 영역만 차지해 구글 로고/약관이 가려지지 않는다 */
+  background: var(--color-paper);
+}
+.map-fallback { display: grid; place-items: center; padding: var(--space-lg); }
+.map-fallback-card {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 24rem;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  padding: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+.map-fallback-card code {
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+  border-radius: var(--radius-seal);
+  padding: var(--space-3xs) var(--space-2xs);
+}
+.fallback-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* ── 플로팅 패널 (모바일: 하단 시트) ────── */
+.panel {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: var(--sheet-h);
+  z-index: var(--z-map-ui);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-bottom: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  box-shadow: 0 -8px 24px var(--shadow-tint);
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.panel.closed {
+  transform: translateY(100%);
+  transition: transform calc(var(--dur-long) * 0.75) var(--ease-in);
+}
+.panel.closed .masthead,
+.panel.closed .panel-controls,
+.panel.closed .list {
+  visibility: hidden;
+  transition: visibility 0s var(--dur-long);
+}
+.panel-toggle {
+  position: absolute;
+  top: calc(-2rem + 1px);
+  left: 50%;
+  margin-left: -2rem;
+  width: 4rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-bottom: 0;
+  border-radius: var(--radius-input) var(--radius-input) 0 0;
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.panel-toggle:active { background: var(--color-paper-4); }
+.panel-toggle svg {
+  transform: rotate(-90deg);
+  transition: transform var(--dur-short) var(--ease-in-out);
+}
+.panel.closed .panel-toggle svg { transform: rotate(90deg); }
+.masthead {
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+  background: radial-gradient(140% 130% at 12% -20%, var(--color-bloom), transparent 62%);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+.masthead-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.875rem;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.wordmark .dot { color: var(--color-accent); }
+.theme-toggle {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--color-muted);
+  border-radius: var(--radius-pill);
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.theme-toggle:active { transform: translateY(1px); }
+.tagline { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-2xs); }
+
+/* ── 검색 + 필터 (범례 겸용) ────────────── */
+.panel-controls { padding: 0 var(--space-md) var(--space-sm); }
+/* 입력 표면은 검색창·다이얼로그 공통 — 한 그룹으로만 정의한다 */
+.search,
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.search,
+.field input,
+.field select {
+  height: var(--size-control);
+  padding: 0 var(--space-sm);
+}
+.search::placeholder,
+.field input::placeholder,
+.field textarea::placeholder { color: var(--color-muted); }
+.search:hover,
+.field input:hover,
+.field select:hover,
+.field textarea:hover { background: var(--color-paper-4); }
+.search:focus-visible,
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible { outline-color: var(--color-focus); }
+.filter-label {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  margin: var(--space-sm) 0 var(--space-2xs);
+}
+.chips { display: flex; gap: var(--space-2xs); overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  flex-shrink: 0;
+  min-height: 2rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2xs) var(--space-sm);
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.chip:active { transform: translateY(1px); }
+.chip[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.chip .swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── 리스트 ─────────────────────────────── */
+.list { flex: 1; overflow-y: auto; padding: var(--space-2xs) var(--space-sm) max(var(--space-sm), env(safe-area-inset-bottom)); }
+.count {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  padding: var(--space-2xs) var(--space-2xs) var(--space-xs);
+}
+#cards { display: grid; gap: var(--space-xs); }
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--color-paper-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  padding: var(--space-sm) var(--space-md);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.card:active { transform: translateY(1px); }
+.card.active { border-color: var(--color-seal); box-shadow: 0 0 0 1px var(--color-seal); }
+
+/* 장소 요약(도장·이름·메타·한줄평) — 카드와 지도 팝업이 같은 표기를 공유한다 */
+.card .name, .pop .name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-md);
+  letter-spacing: 0.01em;
+  padding-right: calc(var(--space-xl) + var(--space-md));
+  overflow-wrap: anywhere;
+}
+.card .meta, .pop .meta {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-top: var(--space-2xs);
+}
+.card .comment, .pop .comment {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  margin-top: var(--space-xs);
+  overflow-wrap: anywhere;
+}
+.cat-tag {
+  display: inline-block;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--color-pin-ink);
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  vertical-align: 1px;
+}
+.empty {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: start;
+  padding: var(--space-lg) var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.empty-title { color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-md); }
+.btn-ghost {
+  min-height: var(--size-control);
+  padding: var(--space-2xs) var(--space-md);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.btn-ghost:hover { background: var(--color-paper-3); }
+.btn-ghost:active { transform: translateY(1px); }
+
+/* ── 시그니처: 보증 도장 ───────────────── */
+.seal-badge {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-2xs);
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  color: var(--color-seal);
+  border: 2px solid var(--color-seal);
+  border-radius: var(--radius-seal);
+  background: var(--color-seal-soft);
+  padding: var(--space-3xs) var(--space-2xs);
+  text-align: center;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.seal-badge small { display: block; font-size: 0.625rem; letter-spacing: 0.22em; }
+
+/* ── 우상단 CTA + 줌 ────────────────────── */
+.cta-dock {
+  position: fixed;
+  top: max(var(--space-sm), env(safe-area-inset-top));
+  right: max(var(--space-sm), env(safe-area-inset-right));
+  z-index: var(--z-map-ui);
+}
+.cta-dock.reveal { animation-delay: 60ms; }
+.btn-primary {
+  height: var(--size-control);
+  padding: 0 var(--space-lg);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px var(--shadow-tint);
+  transition: background-color var(--dur-micro) var(--ease-out), transform 100ms var(--ease-out);
+}
+.btn-primary:active { transform: translateY(1px); }
+.btn-primary:focus-visible { outline-color: var(--color-ink); }
+.btn-primary.armed { background: var(--color-ink); color: var(--color-paper); }
+
+.zoom-dock {
+  position: fixed;
+  top: var(--dock-top);
+  right: max(var(--space-sm), env(safe-area-inset-right));
+  z-index: var(--z-map-ui);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+  overflow: hidden;
+  box-shadow: 0 4px 14px var(--shadow-tint);
+}
+.zoom-dock button {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-md);
+  line-height: 1;
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.zoom-dock button + button { border-top: 1px solid var(--color-rule); }
+.zoom-dock button:active { background: var(--color-paper-4); }
+
+.pick-hint {
+  position: fixed;
+  top: var(--dock-top);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-hint);
+  max-width: min(92vw, 30rem);
+  text-align: center;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+}
+
+/* ── 핀 + 팝업 (Google Maps) ────────────── */
+.pin-anchor { position: relative; width: 30px; height: 34px; }
+.pin-anchor .pin { position: absolute; top: 0; left: 0; }
+.pin {
+  width: 30px; height: 30px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 2px 6px var(--shadow-tint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pin span { transform: rotate(45deg); color: var(--color-pin-ink); font-size: var(--text-xs); font-weight: 800; }
+/* 위치 선택 중엔 핀이 클릭을 삼키지 않게 — 클릭이 지도로 통과해야 근처에 등록할 수 있다 */
+.marker-muted { pointer-events: none; }
+
+/* 등록 예정 위치 미리보기 핀 */
+.pin.draft { background: var(--color-accent); }
+
+/* 현위치 점 — AdvancedMarker는 하단 중앙 기준이라 점 중심을 좌표에 맞춘다 */
+.me-anchor { transform: translateY(50%); }
+.me-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-me);
+  border: 3px solid var(--color-me-ring);
+  box-shadow: 0 2px 6px var(--shadow-tint);
+}
+
+/* InfoWindow 다크 스킨 — 말풍선 배경은 공식 prop이 없어 최소한의 내부 클래스 오버라이드가 불가피하다.
+ * 크기·헤더·오프셋은 공식 prop(minWidth/maxWidth/headerDisabled/pixelOffset)으로 처리한다.
+ * 구글이 이 구조를 바꾸면 흰 말풍선으로 되돌아갈 수 있으니 업그레이드 시 육안 확인할 것. */
+.gm-style .gm-style-iw-c {
+  background: var(--color-paper-2) !important;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card) !important;
+  box-shadow: 0 10px 28px var(--shadow-tint) !important;
+  padding: var(--space-sm) var(--space-md) !important;
+}
+.gm-style .gm-style-iw-d {
+  overflow: auto !important;
+  padding: 0 !important;
+  color-scheme: dark;
+}
+.gm-style .gm-style-iw-tc::after { background: var(--color-paper-2) !important; }
+.pop {
+  position: relative;
+  padding-right: calc(var(--space-xl) + var(--space-md));
+  font-family: var(--font-body);
+  font-weight: 380;
+  color: var(--color-ink);
+}
+.pop .seal-badge { top: var(--space-lg); }
+/* 음수 오프셋 금지 — InfoWindow 내부는 스크롤 컨테이너라 삐져나온 만큼 가로 스크롤이 생긴다 */
+.pop-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+  border-radius: var(--radius-pill);
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.pop-close:hover { color: var(--color-ink); background: var(--color-paper-3); }
+.pop-close:active { transform: translateY(1px); }
+.pop-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+}
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-muted);
+  padding: var(--space-2xs) 0;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.like-btn:hover { color: var(--color-ink); }
+.like-btn:active { transform: translateY(1px); }
+.like-btn.liked { color: var(--color-accent); }
+.pop .del {
+  padding: var(--space-2xs) 0;
+  font-size: var(--text-xs);
+  color: var(--color-seal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.pop .del:hover { color: var(--color-ink); }
+.pop .del:active { transform: translateY(1px); }
+
+/* ── 모달 ─────────────────────────────── */
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-height: min(85dvh, 40rem);
+  width: min(26rem, calc(100vw - 2rem));
+  overflow: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  padding: 0;
+}
+dialog::backdrop { background: var(--color-scrim); }
+dialog[open] { animation: dialog-in var(--dur-long) var(--ease-out); }
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+dialog form { padding: var(--space-lg); }
+dialog h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); }
+dialog .sub { font-size: var(--text-xs); color: var(--color-muted); margin: var(--space-2xs) 0 var(--space-md); }
+.field { margin-bottom: var(--space-sm); }
+.field label { display: block; font-size: var(--text-xs); font-weight: 700; margin-bottom: var(--space-2xs); }
+
+/* ── 장소 검색 (등록 창) ────────────────── */
+.search-row { display: flex; gap: var(--space-xs); }
+.search-row input { flex: 1; min-width: 0; }
+.search-row .btn-ghost { flex-shrink: 0; }
+.search-status {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.place-hits {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+  max-height: 13rem;
+  overflow-y: auto;
+}
+.place-hits button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--color-paper-3);
+  border-radius: var(--radius-input);
+  padding: var(--space-xs) var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.place-hits button:hover { background: var(--color-paper-4); }
+.place-hits button:active { transform: translateY(1px); }
+.place-hits .hit-name { display: block; font-weight: 600; font-size: var(--text-sm); }
+.place-hits .hit-addr { display: block; font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-3xs); overflow-wrap: anywhere; }
+.loc-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  margin-top: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.loc-status.is-set { color: var(--color-ink); }
+.pick-on-map {
+  position: relative;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: var(--space-2xs) 0;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.pick-on-map:hover { color: var(--color-ink); }
+.pick-on-map:active { transform: translateY(1px); }
+.field textarea { padding: var(--space-xs) var(--space-sm); min-height: 4.5rem; resize: vertical; }
+.form-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-md); }
+.form-actions .btn-primary { box-shadow: none; }
+
+/* ── 토스트 ─────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: calc(var(--sheet-offset) + var(--space-sm));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: min(92vw, 26rem);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  box-shadow: 0 6px 20px var(--shadow-tint);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.toast.show { opacity: 1; }
+.toast.show.has-action { pointer-events: auto; }
+.toast-action {
+  position: relative;
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--color-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: var(--space-2xs);
+  white-space: nowrap;
+}
+.toast-action:active { transform: translateY(1px); }
+
+/* ── 진입 리빌 (1회) ────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: reveal var(--dur-long) var(--ease-out) forwards;
+}
+@keyframes reveal { to { opacity: 1; transform: none; } }
+
+/* ── 데스크톱: 지도 옆 좌측 패널 ─────────── */
+@media (min-width: 48rem) {
+  /* 지도는 패널 오른쪽부터 — 구글 로고/약관(지도 좌하단)이 항상 보인다 (Maps 약관 요건) */
+  .map-shell { bottom: 0; left: calc(22.5rem + 2 * var(--space-md)); }
+  body.panel-closed .map-shell { left: 0; }
+  .panel {
+    left: var(--space-md); top: var(--space-md); bottom: var(--space-md); right: auto;
+    width: 22.5rem; height: auto;
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    box-shadow: 0 12px 32px var(--shadow-tint);
+  }
+  .panel.closed { transform: translateX(calc(-100% - var(--space-md))); }
+  .panel-toggle {
+    top: 50%;
+    left: auto;
+    right: -1.75rem;
+    margin: -2rem 0 0;
+    width: 1.75rem;
+    height: 4rem;
+    border: 1px solid var(--color-rule);
+    border-left: 0;
+    border-radius: 0 var(--radius-input) var(--radius-input) 0;
+  }
+  .panel-toggle svg { transform: none; }
+  .panel.closed .panel-toggle svg { transform: rotate(180deg); }
+  .chips { flex-wrap: wrap; overflow: visible; }
+  .cta-dock { top: var(--space-md); right: var(--space-md); }
+  body { --dock-top: calc(var(--space-md) + var(--size-control) + var(--space-sm)); }
+  .zoom-dock { right: var(--space-md); }
+  .pick-hint { top: var(--space-md); }
+  .toast { bottom: var(--space-lg); }
+}
+@media (hover: hover) {
+  .chip:hover { background: var(--color-paper-4); color: var(--color-ink); }
+  .card:hover { background: var(--color-paper-4); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-accent-2); }
+  .btn-primary.armed:hover { background: var(--color-ink); }
+  .panel-toggle:hover { color: var(--color-ink); background: var(--color-paper-3); }
+  .theme-toggle:hover { color: var(--color-ink); background: var(--color-paper-3); }
+  .zoom-dock button:hover { background: var(--color-paper-3); }
+}
+@media (pointer: coarse) {
+  .chip { min-height: 2.75rem; padding: var(--space-xs) var(--space-sm); }
+  .zoom-dock button { width: var(--size-control); height: var(--size-control); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 100ms !important;
+  }
+  dialog[open] { animation: none; }
+  .reveal { animation: reveal-reduced 150ms linear forwards; }
+  @keyframes reveal-reduced { to { opacity: 1; transform: none; } }
+}

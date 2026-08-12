@@ -1,0 +1,75 @@
+/* Hallmark · genre: atmospheric · macrostructure: Map/Diagram · theme: Midnight (Korean-adapted: Do Hyeon + Pretendard) · tone: 밤골목 · anchor hue: 50 (warm) · enrichment: none · nav: app-toolbar · footer: none */
+:root {
+  color-scheme: dark;
+
+  /* 색 — 웜 앵커(hue 50) 다크 */
+  --color-paper:      oklch(16% 0.012 50);
+  --color-paper-2:    oklch(20% 0.014 50);
+  --color-paper-3:    oklch(24% 0.016 50);
+  --color-paper-4:    oklch(28% 0.016 50);
+  --color-rule:       oklch(33% 0.014 50);
+  --color-muted:      oklch(72% 0.02 65);
+  --color-ink:        oklch(94% 0.01 80);
+  --color-accent:     oklch(78% 0.14 70);
+  --color-accent-2:   oklch(83% 0.13 75);
+  --color-accent-ink: oklch(21% 0.04 60);
+  --color-accent-deep: oklch(42% 0.14 55);
+  --color-focus:      oklch(78% 0.14 70);
+  --color-seal:       oklch(73% 0.155 32);
+  --color-seal-soft:  oklch(26% 0.045 32);
+  --color-scrim:      oklch(10% 0.01 50 / 0.55);
+  --color-veil:       oklch(16% 0.012 50 / 0.75);
+  --color-bloom:      oklch(30% 0.05 60 / 0.5);
+  --shadow-tint:      oklch(7% 0.01 50 / 0.5);
+
+  /* 카테고리 — 데이터 색상, 밝은 면 + 어두운 글리프 */
+  --c-korean:   oklch(66% 0.19 30);
+  --c-chinese:  oklch(76% 0.14 80);
+  --c-japanese: oklch(72% 0.10 250);
+  --c-western:  oklch(72% 0.13 130);
+  --c-snack:    oklch(71% 0.17 50);
+  --c-cafe:     oklch(68% 0.06 70);
+
+  /* 타입 */
+  --font-display: "Do Hyeon", "Pretendard Variable", Pretendard, sans-serif;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --text-2xs: 0.6875rem;
+  --text-xs:  0.75rem;
+  --text-sm:  0.875rem;
+  --text-base: 1rem;
+  --text-md:  1.125rem;
+  --text-lg:  1.375rem;
+  --text-xl:  1.75rem;
+
+  /* 간격 — 4pt */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+
+  /* 라운드 */
+  --radius-panel: 16px;
+  --radius-card:  10px;
+  --radius-input: 8px;
+  --radius-seal:  4px;
+  --radius-pill:  999px;
+
+  /* 크기 */
+  --size-control: 2.75rem;  /* 검색·입력·버튼 공통 높이 (44px 터치 타깃) */
+  --sheet-h: 46dvh;         /* 모바일 하단 시트 높이 */
+
+  /* 모션 — Midnight 0.9× */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:  cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-micro: 110ms;
+  --dur-short: 200ms;
+  --dur-long:  380ms;
+
+  /* z — 이름 있는 6단계 (Leaflet 컨트롤 1000 위) */
+  --z-map-ui: 1100;
+  --z-hint:   1150;
+  --z-toast:  1300;
+}
