@@ -26,6 +26,10 @@ pnpm-debug.log*
 # Design work snapshots
 .hallmark/
 
+# Screenshots
+dugolmok-main.png
+dugolmok-popup.png
+
 # Editor / OS
 .DS_Store
 .idea/
